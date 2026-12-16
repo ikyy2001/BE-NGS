@@ -97,6 +97,23 @@ class BugReportResource extends Resource
                             ->columnSpanFull(),
                     ])->columns(2)->columnSpanFull(),
 
+                Components\Section::make('Sertifikat')
+                    ->description('Tempel link Google Drive (share: siapa saja dengan link). Tampil ke pelapor saat status "Sertifikat Terkirim".')
+                    ->components([
+                        Forms\Components\TextInput::make('certificate_url')
+                            ->label('Link Sertifikat (Google Drive)')
+                            ->url()
+                            ->maxLength(500)
+                            ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                                $host = parse_url((string) $value, PHP_URL_HOST);
+                                if (! in_array($host, ['drive.google.com', 'docs.google.com'], true)) {
+                                    $fail('Link harus dari drive.google.com atau docs.google.com.');
+                                }
+                            })
+                            ->columnSpanFull(),
+                        Forms\Components\DateTimePicker::make('certificate_issued_at')->label('Tanggal Terbit'),
+                    ])->columns(2)->columnSpanFull(),
+
                 Components\Section::make('Triase')
                     ->components([
                         Forms\Components\Select::make('status')

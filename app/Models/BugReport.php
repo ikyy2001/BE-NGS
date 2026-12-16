@@ -50,14 +50,35 @@ class BugReport extends Model
         'attachments',
         'status',
         'admin_notes',
+        'certificate_url',
+        'certificate_issued_at',
     ];
 
     protected $casts = [
         'attachments' => 'array',
+        'certificate_issued_at' => 'datetime',
     ];
+
+    public function otps(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BugReportOtp::class);
+    }
+
+    public function statusLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BugReportStatusLog::class)->orderBy('id');
+    }
 
     protected static function booted(): void
     {
+        static::created(fn (BugReport $r) => $r->statusLogs()->create(['status' => $r->status ?? 'new', 'created_at' => now()]));
+
+        static::updated(function (BugReport $r) {
+            if ($r->wasChanged('status')) {
+                $r->statusLogs()->create(['status' => $r->status, 'created_at' => now()]);
+            }
+        });
+
         static::deleted(function (BugReport $report) {
             foreach ($report->attachments ?? [] as $file) {
                 Storage::disk(self::DISK)->delete($file['path']);

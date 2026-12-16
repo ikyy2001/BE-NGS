@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AccordionShowcaseController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\BugReportController;
+use App\Http\Controllers\Api\BugReportTrackingController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CompanySettingController;
 use App\Http\Controllers\Api\FaqController;
@@ -48,3 +49,5 @@ Route::get('/media/{slug}', [MediaCoverageController::class, 'show']);
 Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:10,1');
 Route::post('/quotes', [QuoteController::class, 'store'])->middleware('throttle:10,1');
 Route::post('/bug-reports', [BugReportController::class, 'store'])->middleware('throttle:bug-reports');
+Route::post('/bug-reports/otp', [BugReportTrackingController::class, 'requestOtp'])->middleware('throttle:bug-report-otp');
+Route::post('/bug-reports/lookup', [BugReportTrackingController::class, 'lookup'])->middleware('throttle:bug-report-lookup');

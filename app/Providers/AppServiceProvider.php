@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureBugReportRateLimit();
+        $this->configureBugReportTrackingRateLimit();
 
         if (
             $this->app->environment('production') ||
@@ -34,6 +35,27 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
             $this->app['request']->server->set('HTTPS', 'on');
         }
+    }
+
+    private function configureBugReportTrackingRateLimit(): void
+    {
+        $tooMany = fn () => fn (Request $request, array $headers) => response()->json([
+            'success' => false,
+            'message' => 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.',
+        ], 429, $headers);
+
+        RateLimiter::for('bug-report-otp', function (Request $request) use ($tooMany) {
+            $key = Str::lower((string) $request->input('email')).'|'.Str::upper((string) $request->input('reference'));
+
+            return [
+                Limit::perMinutes(10, 3)->by('otp-target:'.$key)->response($tooMany()),
+                Limit::perHour(10)->by('otp-ip:'.$request->ip())->response($tooMany()),
+            ];
+        });
+
+        RateLimiter::for('bug-report-lookup', fn (Request $request) => [
+            Limit::perMinute(10)->by('lookup-ip:'.$request->ip())->response($tooMany()),
+        ]);
     }
 
     /**
