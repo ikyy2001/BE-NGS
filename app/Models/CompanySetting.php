@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class CompanySetting extends Model
 {
     use HasFactory;
+
+    public const CACHE_KEY = 'company_settings_v2';
 
     protected $table = 'company_settings';
 
@@ -31,4 +34,10 @@ class CompanySetting extends Model
         'linkedin_url',
         'copyright_text',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+    }
 }

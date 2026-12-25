@@ -64,6 +64,11 @@ class BugReport extends Model
         return $this->hasMany(BugReportOtp::class);
     }
 
+    public function certificate(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Certificate::class);
+    }
+
     public function statusLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(BugReportStatusLog::class)->orderBy('id');

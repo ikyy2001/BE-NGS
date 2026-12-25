@@ -20,8 +20,9 @@ class CompanySettingController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $setting = Cache::remember('company_settings', 3600, function () {
-            return CompanySetting::first() ?? new CompanySetting([
+        // Cache a plain array: config/cache.php blocks unserializing objects.
+        $data = Cache::remember(CompanySetting::CACHE_KEY, 3600, function () {
+            $setting = CompanySetting::first() ?? new CompanySetting([
                 'studio_name' => 'Nusa Garuda Studio',
                 'tagline' => 'Creative Technology & Game Development Studio',
                 'phone' => '+62 821-6275-7576',
@@ -30,7 +31,11 @@ class CompanySettingController extends Controller
                 'address' => 'Depok - Bogor, Indonesia',
                 'copyright_text' => 'Design By Nusa Garuda Studio',
             ]);
+
+            return $setting->toArray();
         });
+
+        $setting = (new CompanySetting)->forceFill($data);
 
         return $this->successResponse(new CompanySettingResource($setting));
     }

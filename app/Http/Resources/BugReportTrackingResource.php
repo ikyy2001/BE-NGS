@@ -12,7 +12,10 @@ class BugReportTrackingResource extends JsonResource
     /** admin_notes, phone, dan path file internal sengaja tidak disertakan. */
     public function toArray(Request $request): array
     {
-        $certificate = $this->status === 'rewarded' && $this->certificate_url;
+        // Sertifikat bernomor diutamakan; kolom lama tetap dipakai untuk laporan sebelumnya.
+        $rewarded = $this->status === 'rewarded';
+        $certificate = $rewarded ? $this->certificate : null;
+        $legacy = $rewarded && ! $certificate && $this->certificate_url;
 
         return [
             'reference' => $this->reference,
@@ -35,8 +38,10 @@ class BugReportTrackingResource extends JsonResource
                 'label' => BugReport::STATUSES[$log->status] ?? $log->status,
                 'at' => $log->created_at?->toIso8601String(),
             ])->values(),
-            'certificate_url' => $certificate ? $this->certificate_url : null,
-            'certificate_issued_at' => $certificate ? $this->certificate_issued_at?->toIso8601String() : null,
+            'certificate_number' => $certificate?->number,
+            'certificate_url' => $certificate?->drive_url ?? ($legacy ? $this->certificate_url : null),
+            'certificate_issued_at' => $certificate?->issued_at?->toIso8601String()
+                ?? ($legacy ? $this->certificate_issued_at?->toIso8601String() : null),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

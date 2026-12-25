@@ -98,7 +98,7 @@ class BugReportResource extends Resource
                     ])->columns(2)->columnSpanFull(),
 
                 Components\Section::make('Sertifikat')
-                    ->description('Tempel link Google Drive (share: siapa saja dengan link). Tampil ke pelapor saat status "Sertifikat Terkirim".')
+                    ->description('Untuk sertifikat yang bisa divalidasi di /sertifikat, buat lewat menu Sertifikat dan pilih laporan ini. Link di bawah hanya dipakai jika belum ada sertifikat bernomor. Tampil ke pelapor saat status "Sertifikat Terkirim".')
                     ->components([
                         Forms\Components\TextInput::make('certificate_url')
                             ->label('Link Sertifikat (Google Drive)')

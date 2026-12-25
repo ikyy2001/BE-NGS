@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\BugReportController;
 use App\Http\Controllers\Api\BugReportTrackingController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\CompanySettingController;
 use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\GalleryController;
@@ -51,3 +52,4 @@ Route::post('/quotes', [QuoteController::class, 'store'])->middleware('throttle:
 Route::post('/bug-reports', [BugReportController::class, 'store'])->middleware('throttle:bug-reports');
 Route::post('/bug-reports/otp', [BugReportTrackingController::class, 'requestOtp'])->middleware('throttle:bug-report-otp');
 Route::post('/bug-reports/lookup', [BugReportTrackingController::class, 'lookup'])->middleware('throttle:bug-report-lookup');
+Route::post('/certificates/verify', [CertificateController::class, 'verify'])->middleware('throttle:certificate-verify');

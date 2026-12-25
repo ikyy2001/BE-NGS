@@ -56,6 +56,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('bug-report-lookup', fn (Request $request) => [
             Limit::perMinute(10)->by('lookup-ip:'.$request->ip())->response($tooMany()),
         ]);
+
+        RateLimiter::for('certificate-verify', fn (Request $request) => [
+            Limit::perMinute(10)->by('certificate-ip:'.$request->ip())->response($tooMany()),
+        ]);
     }
 
     /**
